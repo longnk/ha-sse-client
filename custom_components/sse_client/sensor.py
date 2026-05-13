@@ -34,7 +34,9 @@ class SSESensor(SensorEntity):
         self._attr_available = False
         # 存储完整消息和更新时间
         self._attr_extra_state_attributes = {
-            "message": None,
+            "message_id": None,
+            "event_type": None,
+            "message_data": None,
             "timestamp": None
         }
 
@@ -94,20 +96,44 @@ class SSESensor(SensorEntity):
                             continue
                         self._attr_available = True
                         self.async_write_ha_state()
+
                         _LOGGER.info("已连接到 SSE 流: %s", self._url)
+                        current_message_id = None
+                        current_event_type = None
+                        current_message_data = ""
                         async for line in resp.content:
                             if self._task and self._task.cancelled():
                                 return
                             line = line.decode("utf-8").strip()
-                            if line.startswith("data:"):
-                                data = line[5:].lstrip()  # 完整消息
-                                now = datetime.now().isoformat(timespec='seconds')
-                                # 更新属性和状态
-                                self._attr_extra_state_attributes["message"] = data
-                                self._attr_extra_state_attributes["timestamp"] = now
-                                self._attr_native_value = now
-                                self.async_write_ha_state()
-                                _LOGGER.debug("收到数据 (长度 %d)，状态更新时间戳: %s", len(data), now)
+                            if line == "":
+                                # 空行表示消息结束
+                                if current_message_data:
+                                    now = datetime.now().isoformat(timespec='seconds')
+                                    # 更新传感器状态和属性...
+                                    self._attr_native_value = current_message_id
+                                    self._attr_extra_state_attributes["message_id"] = current_message_id
+                                    self._attr_extra_state_attributes["event_type"] = current_event_type
+                                    self._attr_extra_state_attributes["message_data"] = current_message_data
+                                    self._attr_extra_state_attributes["timestamp"] = now
+                                    self.async_write_ha_state()
+                                    _LOGGER.debug("收到数据 (长度 %d)，状态更新时间戳: %s", len(current_message_data), now)
+
+                                    current_message_id = None
+                                    current_event_type = None
+                                    current_message_data = ""
+                                continue
+                            if line.startswith("id:"):
+                                current_message_id = line[3:].lstrip()
+                            elif line.startswith("event:"):
+                                current_event_type = line[6:].lstrip()                               
+                            elif line.startswith("data:"):
+                                data_content = line[5:].lstrip()
+                                if current_message_data:
+                                    current_message_data += "\n" + data_content
+                                else:
+                                    current_message_data = data_content
+
+
                 except asyncio.CancelledError:
                     _LOGGER.info("SSE 监听任务被取消")
                     return
