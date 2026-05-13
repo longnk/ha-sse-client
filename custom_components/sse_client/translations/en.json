@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SSE 客户端",
+        "description": "订阅服务端推送事件（SSE）流。",
+        "data": {
+          "url": "SSE 端点 URL",
+          "name": "传感器名称",
+          "headers": "自定义 HTTP 头 (JSON格式)"
+        },
+        "data_description": {
+          "url": "例如: http://192.168.1.100:8080/events",
+          "headers": "例如: {headers_example}"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "URL 必须以 http:// 或 https:// 开头",
+      "invalid_json": "无效的 JSON 格式，请输入有效的 JSON 对象"
+    },
+    "abort": {
+      "already_configured": "该 SSE 端点已经配置过了"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "修改 SSE 客户端配置",
+        "data": {
+          "url": "SSE 端点 URL",
+          "name": "传感器名称",
+          "headers": "自定义 HTTP 头 (JSON格式)"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "URL 必须以 http:// 或 https:// 开头",
+      "invalid_json": "无效的 JSON 格式，请输入有效的 JSON 对象"
+    }
+  }
+}

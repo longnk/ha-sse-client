@@ -1,0 +1,12 @@
+{
+  "domain": "sse_client",
+  "name": "SSE Client",
+  "version": "0.0.1",
+  "requirements": ["aiohttp>=3.8.0"],
+  "dependencies": ["homeassistant"],
+  "codeowners": ["@longnk"],
+  "config_flow": true,
+  "iot_class": "cloud_polling",
+  "documentation": "https://github.com/longnk/ha-sse-client",
+  "issue_tracker": "https://github.com/longnk/ha-sse-client/issues"
+}
